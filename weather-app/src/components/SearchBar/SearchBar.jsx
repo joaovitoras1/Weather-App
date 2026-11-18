@@ -70,7 +70,8 @@ function SearchBar({searchByCity, selectSuggestion}) {
                 </div>
                 <button type="submit" className="bg-Blue-500 text-Neutral-200 hover:bg-Blue-700 font-medium py-2 px-3 rounded-md cursor-pointer focus-visible:outline-Blue-500">Search</button>
             </form>
-            {(isSearching || suggestions.length > 0) && (isSearching ? <Dropdown className="w-58.5 p-2 top-10 left-2 text-Neutral-0 font-dm-sans font-medium text-sm flex items-center gap-2" role="status"><img src={iconLoading} alt="" className="size-4" />Search in progress</Dropdown> : 
+            <div role="status" className="sr-only">{isSearching ? "Search in progress" : ""}</div>
+            {(isSearching || suggestions.length > 0) && (isSearching ? <Dropdown aria-hidden="true" className="w-58.5 p-2 top-10 left-2 text-Neutral-0 font-dm-sans font-medium text-sm flex items-center gap-2"><img src={iconLoading} alt="" className="size-4" />Search in progress</Dropdown> : 
                 <Dropdown className="w-58.5 p-2 top-10 left-2"><ul>
                     {suggestions.map((suggestion) => {
                     return <li key={suggestion.id}>
