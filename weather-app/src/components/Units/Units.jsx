@@ -6,6 +6,8 @@ import UnitOption from '@/components/Units/UnitOption/UnitOption'
 import iconUnits from '@/assets/icons/icon-units.svg'
 import iconDropdown from '@/assets/icons/icon-dropdown.svg'
 
+import useClickOutside from '@/hooks/useClickOutside'
+
 function Units({units, changeUnit, changeToMetric, changeToImperial}) {
     const [open, setOpen] = useState(false)
 
@@ -13,8 +15,13 @@ function Units({units, changeUnit, changeToMetric, changeToImperial}) {
     
     const buttonText = isImperial ? "Switch to Metric" : "Switch to Imperial"
 
+    const { dropdownRef } = useClickOutside({
+        open, 
+        onClose: () => {setOpen(false)}
+    })
+
     return (
-        <div className="text-Neutral-0 font-medium relative">
+        <div ref={dropdownRef} className="text-Neutral-0 font-medium relative">
             <button onClick={() => setOpen(!open)} aria-expanded={open} className="bg-Neutral-800 hover:bg-Neutral-700 flex gap-2 p-2 rounded-md cursor-pointer">
                 <img src={iconUnits} alt="" />
                 Units

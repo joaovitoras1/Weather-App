@@ -4,6 +4,8 @@ import HourlyCard from '@/components/HourlyForecast/HourlyCard/HourlyCard'
 import Dropdown from '@/components/UI/Dropdown/Dropdown'
 import iconDropdown from '@/assets/icons/icon-dropdown.svg'
 
+import useClickOutside from '@/hooks/useClickOutside'
+
 function HourlyForecast({data}) {
     const { time, temperature_2m, weather_code } = data.hourly
     
@@ -33,10 +35,15 @@ function HourlyForecast({data}) {
         return formattedDays
     })
 
+    const { dropdownRef } = useClickOutside({
+        open, 
+        onClose: () => {setOpen(false)}
+    })
+
     return (
         <div className="pt-5">
             <div className="bg-Neutral-800 rounded-xl py-3 px-5 h-150">
-                <div className="pb-2 relative">
+                <div ref={dropdownRef} className="pb-2 relative">
                     <div className="flex justify-between items-center">
                         <h2 className="text-Neutral-0 font-medium pt-2 pb-2">Hourly forecast</h2>
                         <button onClick={() => setOpen(!open)} className="bg-Neutral-600 text-Neutral-0 rounded-md flex gap-2 py-2 px-3 cursor-pointer">
