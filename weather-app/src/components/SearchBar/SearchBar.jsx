@@ -1,15 +1,20 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import iconSearch from '@/assets/icons/icon-search.svg'
 import iconLoading from '@/assets/icons/icon-loading.svg'
 
 import Dropdown from '@/components/UI/Dropdown/Dropdown'
 
+import useClickOutside from '@/hooks/useClickOutside'
+
 function SearchBar({searchByCity, selectSuggestion}) {
 
     const [search, setSearch] = useState('')
     const [suggestions, setSuggestions] = useState([])
     const [isSearching, setIsSearching] = useState(false)
+
+    const tokenRef = useRef(0)
+    const timerRef = useRef(null)
 
     async function fetchSuggestions(cityName) {
         const suggestionsResult = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${cityName}&count=10&language=en&format=json`)
@@ -23,6 +28,7 @@ function SearchBar({searchByCity, selectSuggestion}) {
     
     function handleSearchInput(inputValue) {
         setSearch(inputValue)
+        tokenRef.current += 1
         if(!inputValue.trim().length) {
             setIsSearching(false)
             setSuggestions([])
@@ -39,30 +45,49 @@ function SearchBar({searchByCity, selectSuggestion}) {
                 return
             }
 
+            const myToken = tokenRef.current
+
             try {
                 const suggestionsList = await fetchSuggestions(search)
+                if(myToken !== tokenRef.current) return
+
                 if(suggestionsList.results) {
                     setSuggestions(suggestionsList.results)
                 }
             } catch(error) {
-                console.error('Failed to response', error.message)
+                console.error('Failed to fetch suggestions', error.message)
             }
             finally {
-                setIsSearching(false)
+                if(myToken === tokenRef.current) setIsSearching(false)
             }
         }, 500);
+
+        timerRef.current = timer
 
         return () => {
             clearTimeout(timer)
         }
     }, [search])
 
+    const onClose = () => {
+        setIsSearching(false)
+        setSuggestions([])
+        tokenRef.current += 1
+        clearTimeout(timerRef.current)
+    }
+
+    const { dropdownRef } = useClickOutside({
+        open: isSearching || suggestions.length > 0,
+        onClose
+    })
+
     return (
-        <div className="relative">
+        <div ref={dropdownRef} className="relative">
             <form onSubmit={(e) => {
+                if(!search.trim().length) return
                 e.preventDefault();
                 searchByCity(search)
-                setSuggestions([])
+                onClose()
                 }} className="flex justify-evenly items-center font-dm-sans pb-5">
                 <div className="bg-Neutral-800 flex gap-2 px-3.5 py-2 rounded-md hover:bg-Neutral-600 focus-within:outline-Neutral-0 focus-within:outline-2 focus-within:outline-offset-2">
                     <img src={iconSearch} alt="Search-Icon" />
