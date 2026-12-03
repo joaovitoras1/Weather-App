@@ -35,7 +35,7 @@ function HourlyForecast({data}) {
         return formattedDays
     })
 
-    const { dropdownRef } = useClickOutside({
+    const { dropdownRef, buttonFocusRef } = useClickOutside({
         open, 
         onClose: () => {setOpen(false)}
     })
@@ -46,7 +46,7 @@ function HourlyForecast({data}) {
                 <div ref={dropdownRef} className="pb-2 relative">
                     <div className="flex justify-between items-center">
                         <h2 className="text-Neutral-0 font-medium pt-2 pb-2">Hourly forecast</h2>
-                        <button onClick={() => setOpen(!open)} className="bg-Neutral-600 text-Neutral-0 rounded-md flex gap-2 py-2 px-3 cursor-pointer">
+                        <button ref={buttonFocusRef} onClick={() => setOpen(!open)} className="bg-Neutral-600 text-Neutral-0 rounded-md flex gap-2 py-2 px-3 cursor-pointer">
                             {day}
                             <img src={iconDropdown} alt="icon-dropdown" className="pt-1"/>    
                         </button>

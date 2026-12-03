@@ -10,19 +10,19 @@ import useClickOutside from '@/hooks/useClickOutside'
 
 function Units({units, changeUnit, changeToMetric, changeToImperial}) {
     const [open, setOpen] = useState(false)
-
+    
     const isImperial = units.temperature === "fahrenheit" && units.wind === "mph" && units.precipitation === "inch"
     
     const buttonText = isImperial ? "Switch to Metric" : "Switch to Imperial"
 
-    const { dropdownRef } = useClickOutside({
+    const { dropdownRef, buttonFocusRef } = useClickOutside({
         open, 
         onClose: () => {setOpen(false)}
     })
 
     return (
         <div ref={dropdownRef} className="text-Neutral-0 font-medium relative">
-            <button onClick={() => setOpen(!open)} aria-expanded={open} className="bg-Neutral-800 hover:bg-Neutral-700 flex gap-2 p-2 rounded-md cursor-pointer">
+            <button ref={buttonFocusRef} onClick={() => setOpen(!open)} aria-expanded={open} className="bg-Neutral-800 hover:bg-Neutral-700 flex gap-2 p-2 rounded-md cursor-pointer">
                 <img src={iconUnits} alt="" />
                 Units
                 <img src={iconDropdown} alt="" />
